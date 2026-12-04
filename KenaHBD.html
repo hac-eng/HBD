@@ -94,12 +94,25 @@
 
 <!-- SCREEN 1: cover -->
 <section class="screen active" id="s1">
-  <div class="badge">December 5</div>
+  <div class="badge">December 4</div>
   <h1>Happy Birthday<span>Pookie Boo</span></h1>
   <p class="sub">Kena, this one is for you</p>
   <div class="envelope" id="env">💌</div>
-  <button class="btn" id="open">Tap to open</button>
+  <button class="btn" id="open">Tap to begin</button>
   <p class="hint">🎧 sound on for the full vibe</p>
+</section>
+
+<!-- SCREEN 1.5: countdown -->
+<section class="screen" id="s0">
+  <div class="cd-title" id="cdTitle">Get ready, Pookie Boo…</div>
+  <div class="cd">
+    <div><b id="cdD">00</b><small>days</small></div>
+    <div><b id="cdH">00</b><small>hours</small></div>
+    <div><b id="cdM">00</b><small>min</small></div>
+    <div><b id="cdS">00</b><small>sec</small></div>
+  </div>
+  <p class="cd-note" id="cdNote">something is waiting for you 🎁</p>
+  <button class="btn" id="openNow">Open your card 💌</button>
 </section>
 
 <!-- SCREEN 2: message -->
@@ -185,7 +198,33 @@
       b.scrollIntoView({behavior:'smooth',block:'end'});
     },700+ps.length*1100);
   }
-  $('open').onclick=openCard;$('env').onclick=openCard;
+    $('openNow').onclick=openCard;
+
+  // 10 second countdown, starts when she taps "Tap to begin"
+  var TARGET=0;
+  var unlocked=false,cdTimer;
+  function pad(n){return n<10?'0'+n:''+n}
+  function unlock(){
+    if(unlocked)return;unlocked=true;clearInterval(cdTimer);
+    ['cdD','cdH','cdM','cdS'].forEach(function(k){$(k).textContent='00'});
+    $('cdTitle').textContent='It\u2019s your day, Pookie Boo 🎂';
+    $('cdNote').textContent='Happy Birthday ❤️';
+    $('openNow').classList.add('show');burst();
+  }
+  function tick(){
+    var d=TARGET-Date.now();
+    if(d<=0){unlock();return}
+    var s=Math.floor(d/1000);
+    $('cdD').textContent=pad(Math.floor(s/86400));
+    $('cdH').textContent=pad(Math.floor(s%86400/3600));
+    $('cdM').textContent=pad(Math.floor(s%3600/60));
+    $('cdS').textContent=pad(s%60);
+  }
+  function startCountdown(){
+    mbtn.classList.add('vis');play();burst();go('s0');
+    TARGET=Date.now()+10000;tick();clearInterval(cdTimer);cdTimer=setInterval(tick,1000);
+  }
+  $('open').onclick=startCountdown;$('env').onclick=startCountdown;
 
   // photos (upload as kena1.jpg ... kena6.jpg in the repo folder)
   var photos=[
