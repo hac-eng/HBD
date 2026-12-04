@@ -81,7 +81,14 @@
   .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .finale{margin-top:10px;opacity:0;transition:opacity 1.2s;font-style:italic;color:var(--butter);font-size:1.2rem}
   .finale.show{opacity:1}
-
+  .cd-title{font-style:italic;font-size:1.35rem;color:var(--butter);margin-bottom:26px;line-height:1.4}
+  .cd{display:flex;gap:10px;justify-content:center}
+  .cd div{width:72px;padding:16px 0 12px;border-radius:16px;background:rgba(255,250,240,.09);
+    border:1px solid rgba(255,233,168,.3);backdrop-filter:blur(8px)}
+  .cd b{display:block;font-size:2rem;font-weight:normal;font-variant-numeric:tabular-nums;color:var(--cream)}
+  .cd small{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--butter);opacity:.85}
+  .cd div:nth-child(-n+2){display:none}
+  .cd-note{margin-top:26px;font-size:.9rem;opacity:.7;font-style:italic}
   .music{position:fixed;top:14px;right:14px;z-index:5;width:44px;height:44px;border-radius:50%;
     border:1px solid rgba(255,233,168,.6);background:rgba(20,31,61,.55);color:var(--butter);font-size:1.1rem;
     cursor:pointer;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
@@ -112,7 +119,6 @@
     <div><b id="cdS">00</b><small>sec</small></div>
   </div>
   <p class="cd-note" id="cdNote">something is waiting for you 🎁</p>
-  <button class="btn" id="openNow">Open your card 💌</button>
 </section>
 
 <!-- SCREEN 2: message -->
@@ -186,6 +192,7 @@
     if(playing){song.pause();playing=false;mbtn.textContent='▶'}else{play()}
   };
   song.addEventListener('error',function(){mbtn.classList.remove('vis')});
+  song.play().then(function(){playing=true;mbtn.classList.add('vis')}).catch(function(){});
 
   function burst(){for(var i=0;i<26;i++)setTimeout(spawn,i*60)}
 
@@ -198,8 +205,7 @@
       b.scrollIntoView({behavior:'smooth',block:'end'});
     },700+ps.length*1100);
   }
-    $('openNow').onclick=openCard;
-
+  
   // 10 second countdown, starts when she taps "Tap to begin"
   var TARGET=0;
   var unlocked=false,cdTimer;
@@ -209,7 +215,7 @@
     ['cdD','cdH','cdM','cdS'].forEach(function(k){$(k).textContent='00'});
     $('cdTitle').textContent='It\u2019s your day, Pookie Boo 🎂';
     $('cdNote').textContent='Happy Birthday ❤️';
-    $('openNow').classList.add('show');burst();
+    burst();setTimeout(openCard,2800);
   }
   function tick(){
     var d=TARGET-Date.now();
